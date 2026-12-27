@@ -25,6 +25,7 @@ public class RelayForegroundService extends Service {
     static final String ACTION_STOP = "com.example.adbrelay.STOP";
 
     private static final String CHANNEL_ID = "adb-relay";
+    private static final String PREFS = "relay";
     private static final int NOTIFICATION_ID = 7;
     private static final int COPY_BUFFER_SIZE = 256 * 1024;
     private static final int SOCKET_BUFFER_SIZE = 1024 * 1024;
@@ -60,6 +61,7 @@ public class RelayForegroundService extends Service {
         }
 
         RelayConfig config = RelayConfig.fromIntent(intent);
+        saveConfig(config);
         startForeground(NOTIFICATION_ID, notification("Starting"));
         startWorker(config);
         return START_REDELIVER_INTENT;
@@ -257,6 +259,17 @@ public class RelayForegroundService extends Service {
             wakeLock = manager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ADBRelay:relay");
             wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS);
         }
+    }
+
+    private void saveConfig(RelayConfig config) {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putString("serverHost", config.serverHost)
+                .putString("serverPort", String.valueOf(config.serverPort))
+                .putString("deviceId", config.deviceId)
+                .putString("token", config.token)
+                .putString("adbdHost", config.adbdHost)
+                .putString("adbdPort", String.valueOf(config.adbdPort))
+                .apply();
     }
 
     private void releaseWakeLock() {
