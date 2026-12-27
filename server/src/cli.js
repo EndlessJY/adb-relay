@@ -20,6 +20,10 @@ async function main() {
   server.on("sessionStart", (deviceId) => {
     console.log(`[adb] session started for ${deviceId}`);
   });
+  server.on("adbClientRejected", ({ requestedDeviceId, reason }) => {
+    const label = requestedDeviceId ?? "any";
+    console.log(`[adb] rejected for ${label}: ${reason}`);
+  });
   server.on("socketError", (error) => {
     console.error(`[socket] ${error.message}`);
   });

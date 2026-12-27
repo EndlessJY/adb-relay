@@ -176,6 +176,10 @@ export class RelayServer extends EventEmitter {
       ? this.devices.get(deviceId)
       : [...this.devices.values()].find((entry) => !entry.busy);
     if (!device || device.busy) {
+      this.emit("adbClientRejected", {
+        requestedDeviceId: deviceId,
+        reason: device ? "device-busy" : "device-missing"
+      });
       client.destroy();
       return;
     }
